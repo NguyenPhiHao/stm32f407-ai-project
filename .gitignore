@@ -1,0 +1,14 @@
+build/
+*.o
+*.d
+*.elf
+*.bin
+*.hex
+*.map
+.venv/
+__pycache__/
+*.pyc
+.chroma/
+.env
+docs/*.pdf
+.vscode/
