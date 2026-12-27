@@ -12,14 +12,44 @@ set(MCU_FLAGS
     -mfloat-abi=hard
 )
 
-file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS "Core/Src/*.c")
+# Gom tu dong ma nguon tu App + 4 lop kien truc MCAL + Common/Platform
+file(GLOB_RECURSE CORE_SOURCES     CONFIGURE_DEPENDS "Core/Src/*.c")
+file(GLOB_RECURSE COMMON_SOURCES   CONFIGURE_DEPENDS "Common/*.c" "Platform/*.c")
+file(GLOB_RECURSE CONFIG_SOURCES   CONFIGURE_DEPENDS "Config/*.c")
+file(GLOB_RECURSE IPMCAL_SOURCES   CONFIGURE_DEPENDS "IP-MCAL/*.c")
+file(GLOB_RECURSE IPCHW_SOURCES    CONFIGURE_DEPENDS "IPC_HW/*.c")
+file(GLOB_RECURSE CHIP_IP_SOURCES  CONFIGURE_DEPENDS "STM32F407VG_IP/*.c")
 
 add_executable(${PROJECT_NAME}.elf
     ${CORE_SOURCES}
+    ${COMMON_SOURCES}
+    ${CONFIG_SOURCES}
+    ${IPMCAL_SOURCES}
+    ${IPCHW_SOURCES}
+    ${CHIP_IP_SOURCES}
     startup_stm32f407xx.s
 )
 
-target_include_directories(${PROJECT_NAME}.elf PRIVATE Core/Inc)
+# Tu dong nap tat ca thu muc include cua Common, Platform, Config, IP-MCAL, IPC_HW, STM32F407VG_IP
+set(ALL_INCLUDE_DIRS "${CMAKE_SOURCE_DIR}/Core/Inc")
+file(GLOB CANDIDATE_INC_DIRS LIST_DIRECTORIES true
+    "${CMAKE_SOURCE_DIR}/Common"
+    "${CMAKE_SOURCE_DIR}/Common/include"
+    "${CMAKE_SOURCE_DIR}/Platform"
+    "${CMAKE_SOURCE_DIR}/Platform/include"
+    "${CMAKE_SOURCE_DIR}/Config/include"
+    "${CMAKE_SOURCE_DIR}/Config/*/include"
+    "${CMAKE_SOURCE_DIR}/IP-MCAL/*/include"
+    "${CMAKE_SOURCE_DIR}/IPC_HW/*/include"
+    "${CMAKE_SOURCE_DIR}/STM32F407VG_IP/*/include"
+)
+foreach(dir ${CANDIDATE_INC_DIRS})
+    if(IS_DIRECTORY "${dir}")
+        list(APPEND ALL_INCLUDE_DIRS "${dir}")
+    endif()
+endforeach()
+
+target_include_directories(${PROJECT_NAME}.elf PRIVATE ${ALL_INCLUDE_DIRS})
 target_compile_definitions(${PROJECT_NAME}.elf PRIVATE STM32F407xx)
 
 target_compile_options(${PROJECT_NAME}.elf PRIVATE

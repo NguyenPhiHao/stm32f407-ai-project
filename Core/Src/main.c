@@ -1,29 +1,20 @@
-#include <stdint.h>
+/**
+ * @file main.c
+ * @brief Main application testing DIO MCAL module (AUTOSAR R25-11)
+ */
+#include "Dio.h"
 
-/* Dia chi thanh ghi STM32F407VG (RM0090) */
-#define RCC_AHB1ENR   (*(volatile uint32_t *)0x40023830UL)
-#define GPIOD_MODER   (*(volatile uint32_t *)0x40020C00UL)
-#define GPIOD_ODR     (*(volatile uint32_t *)0x40020C14UL)
+int main(void) {
+    while(1) {
+        /* Toggle Discovery LEDs using DIO Driver */
+        Dio_WriteChannel(DioConf_DioChannel_PD12, STD_HIGH);
+        Dio_WriteChannel(DioConf_DioChannel_PD13, STD_LOW);
+        
+        for(volatile int i = 0; i < 500000; i++);
 
-static void delay_cycles(volatile uint32_t count)
-{
-    while (count > 0U) {
-        count--;
-    }
-}
-
-int main(void)
-{
-    /* 1. Bat clock cho GPIOD (bit 3 trong RCC_AHB1ENR) */
-    RCC_AHB1ENR |= (1UL << 3);
-
-    /* 2. Cau hinh PD12 (LED Xanh tren STM32F407 Discovery) la Output (MODER12 = 01) */
-    GPIOD_MODER &= ~(3UL << (12U * 2U));
-    GPIOD_MODER |=  (1UL << (12U * 2U));
-
-    /* 3. Nhay LED PD12 */
-    while (1) {
-        GPIOD_ODR ^= (1UL << 12);
-        delay_cycles(500000U);
+        Dio_WriteChannel(DioConf_DioChannel_PD12, STD_LOW);
+        Dio_WriteChannel(DioConf_DioChannel_PD13, STD_HIGH);
+        
+        for(volatile int i = 0; i < 500000; i++);
     }
 }
