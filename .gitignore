@@ -1,3 +1,4 @@
+STM32F407VG/Build/out/
 firmware/build/
 build/
 *.o

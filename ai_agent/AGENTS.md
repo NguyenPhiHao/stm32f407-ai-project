@@ -1,20 +1,21 @@
-# AGENTS.md - Monorepo tach biet firmware/ (MCAL R25-11) & ai_agent/
+# AGENTS.md - Kien truc AUTOSAR R25-11 chuan cho STM32F407VG
 
-Ban la ky su Embedded Automotive phat trien **AUTOSAR Classic R25-11 (`4.11.0`) MCAL** cho **STM32F407VGT6** trong nhanh `firmware/`.
+Ban la ky su Embedded Automotive phat trien **AUTOSAR Classic R25-11 (`4.11.0`)** cho **STM32F407VGT6** theo dung cay thu muc `STM32F407VG/`.
 
-## 1. Cau truc 3 nhanh goc doc lap
-- **`firmware/`** (100% ma nguon nhung C/ASM + CMake):
-  - `firmware/App/Src/main.c`
-  - `firmware/Platform/include/` & `firmware/Common/` (`Std_Types.h`, `MemMap.h`, `Det.h/.c`)
-  - `firmware/IP-MCAL/<Module>/` *(Lop 1 - HLD thuan AUTOSAR R25-11: `<Module>.h`, `<Module>_Types.h`, `<Module>_VersionInfo.h`, `<Module>.c`)*
-  - `firmware/IPC_HW/<Module>/` *(Lop 2 - IPC Wrapper: `<Module>_Ipc.h`, `<Module>_Ipc.c`)*
-  - `firmware/STM32F407VG_IP/<Module>/` *(Lop 3 - Chip IP thuan STM32F407VG: `<Module>_Ip.h`, `<Module>_Ip_Types.h`, `<Module>_Ip.c` — KHONG include `Det.h` hay `IP-MCAL`)*
-  - `firmware/Config/<Module>/` *(Generated Config: `<Module>_Cfg.h`, `<Module>_PBcfg.c`)*
-- **`ai_agent/`** (He thong AI Agent, prompts, docs, state — KHONG sua khi dang code C).
-- **`reference/Refer_STM32F407VG/`** (READ-ONLY — chi doc tham khao format/style).
+## 1. Cau truc thu muc `STM32F407VG/` bat buoc
+- `STM32F407VG/App/` (`Inc/`, `Src/main.c`)
+- `STM32F407VG/RTE/` (`include/`, `src/`)
+- `STM32F407VG/BSW/` (`Services/`, `ECUAL/`, `CDD/`)
+- `STM32F407VG/MCAL/`:
+  - `MCAL/HLD-MCAL/<Module>/` *(Lop 1 - HLD thuan AUTOSAR R25-11: `include/<Module>.h`, `<Module>_Types.h`, `<Module>_VersionInfo.h`, `src/<Module>.c`)*
+  - `MCAL/IPC_MCAL/<Module>/` *(Lop 2 - IPC Wrapper: `include/<Module>_Ipc.h`, `src/<Module>_Ipc.c`)*
+  - `MCAL/IP_MCAL/<Module>/`  *(Lop 3 - Chip IP thuan STM32F407VG: `include/<Module>_Ip.h`, `<Module>_Ip_Types.h`, `src/<Module>_Ip.c` — KHONG include `Det.h` hay `HLD-MCAL`)*
+- `STM32F407VG/Config/<Module>/` *(Generated Config: `include/<Module>_Cfg.h`, `src/<Module>_PBcfg.c` + `Config/ARXML/`)*
+- `STM32F407VG/Common/` & `STM32F407VG/Platform/`
+- `STM32F407VG/Build/` (`cmake/arm-none-eabi.cmake`, `CMakeLists.txt`, `startup_stm32f407xx.s`, `STM32F407VGTx_FLASH.ld`, `out/`)
 
 ## 2. Quy tac bat buoc
-- Luong goi 1 chieu: `firmware/App` -> `firmware/IP-MCAL` -> `firmware/IPC_HW` -> `firmware/STM32F407VG_IP`.
+- Luong goi 1 chieu: `App/RTE` -> `BSW` -> `MCAL/HLD-MCAL` -> `MCAL/IPC_MCAL` -> `MCAL/IP_MCAL`.
 - Bao ve SWD: KHONG cau hinh lai `PA13`, `PA14`.
-- KHONG sua `firmware/Common/`, `firmware/Platform/` hay cac module da `DONE`.
-- Dung `tool_write_files_batch` ghi gop file de tiet kiem token, va luon goi `tool_build_firmware()` dat 0 loi, 0 warning.
+- KHONG sua `STM32F407VG/Common/`, `STM32F407VG/Platform/`, `STM32F407VG/Build/`, hay cac module da `DONE`.
+- Dung `tool_write_files_batch` ghi gop file de tiet kiem token, va goi `tool_build_firmware()` dat 0 loi, 0 warning.

@@ -28,7 +28,7 @@ from google.genai import types
 AGENT_TOOLS_DIR = Path(__file__).resolve().parent
 AGENT_ROOT = AGENT_TOOLS_DIR.parent
 PROJECT_ROOT = AGENT_ROOT.parent
-FIRMWARE_ROOT = PROJECT_ROOT / "firmware"
+FIRMWARE_ROOT = PROJECT_ROOT / "STM32F407VG"
 PROMPTS_DIR = AGENT_ROOT / "prompts"
 STATE_FILE = AGENT_ROOT / "state" / "project_state.json"
 
@@ -101,9 +101,9 @@ def _trim(text: str, limit: int = MAX_TOOL_OUTPUT_CHARS) -> str:
 
 def _validate_writable(rel_path: str) -> tuple[bool, str]:
     norm = rel_path.replace("\\", "/").lstrip("./")
-    allowed_roots = ("firmware/App/", "firmware/Common/", "firmware/Platform/", "firmware/Config/", "firmware/IP-MCAL/", "firmware/IPC_HW/", "firmware/STM32F407VG_IP/")
+    allowed_roots = ("STM32F407VG/App/", "STM32F407VG/RTE/", "STM32F407VG/BSW/", "STM32F407VG/MCAL/", "STM32F407VG/Config/", "STM32F407VG/Common/", "STM32F407VG/Platform/")
     if not norm.startswith(allowed_roots):
-        return False, f"Tu choi '{norm}': chi duoc ghi file .c/.h trong firmware/ (App, Common, Platform, Config, IP-MCAL, IPC_HW, STM32F407VG_IP)."
+        return False, f"Tu choi '{norm}': chi duoc ghi file .c/.h trong STM32F407VG/ (App, RTE, BSW, MCAL, Config, Common, Platform)."
     if not (norm.endswith(".c") or norm.endswith(".h")):
         return False, f"Tu choi '{norm}': chi duoc ghi file .c va .h."
     return True, norm
@@ -123,7 +123,7 @@ def tool_list_project_files(rel_dir: str = ".") -> str:
         base = _safe_project_path(rel_dir)
         if not base.exists():
             return f"Thu muc khong ton tai: {rel_dir}"
-        ignore = {".git", ".venv", "build", "__pycache__", "rm0090_md", "autosar"}
+        ignore = {".git", ".venv", "build", "out", "__pycache__", "rm0090_md", "autosar"}
         items = []
         for root, dirs, files in os.walk(base):
             dirs[:] = sorted([d for d in dirs if d not in ignore])
@@ -316,14 +316,14 @@ def tool_build_firmware() -> str:
     print("  [Tool] build_firmware() -> cmake --build build")
     try:
         subprocess.run(
-            ["cmake", "-S", "firmware", "-B", "firmware/build", "-G", "Ninja", "-DCMAKE_TOOLCHAIN_FILE=firmware/cmake/arm-none-eabi.cmake", "-DCMAKE_BUILD_TYPE=Debug"],
+            ["cmake", "-S", "STM32F407VG/Build", "-B", "STM32F407VG/Build/out", "-G", "Ninja", "-DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake", "-DCMAKE_BUILD_TYPE=Debug"],
             cwd=str(PROJECT_ROOT),
             capture_output=True,
             text=True,
             timeout=60,
         )
         res = subprocess.run(
-            ["cmake", "--build", "firmware/build"],
+            ["cmake", "--build", "STM32F407VG/Build/out"],
             cwd=str(PROJECT_ROOT),
             capture_output=True,
             text=True,
@@ -415,7 +415,7 @@ def list_prompts() -> None:
 def mark_module_done(module_name: str) -> None:
     mod_title = module_name.strip().capitalize()
     files = []
-    for root_name in ("IP-MCAL", "IPC_HW", "STM32F407VG_IP", "Config"):
+    for root_name in ("MCAL/HLD-MCAL", "MCAL/IPC_MCAL", "MCAL/IP_MCAL", "Config"):
         d = FIRMWARE_ROOT / root_name / mod_title
         if d.exists():
             files.extend(sorted(p.relative_to(PROJECT_ROOT).as_posix() for p in d.rglob("*") if p.is_file()))

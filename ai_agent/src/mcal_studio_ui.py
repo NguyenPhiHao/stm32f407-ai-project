@@ -39,7 +39,7 @@ from tkinter import messagebox, simpledialog, ttk
 AGENT_TOOLS_DIR = Path(__file__).resolve().parent
 AGENT_ROOT = AGENT_TOOLS_DIR.parent
 PROJECT_ROOT = AGENT_ROOT.parent
-FIRMWARE_ROOT = PROJECT_ROOT / "firmware"
+FIRMWARE_ROOT = PROJECT_ROOT / "STM32F407VG"
 PROMPTS_DIR = AGENT_ROOT / "prompts"
 STATE_FILE = AGENT_ROOT / "state" / "project_state.json"
 
@@ -54,7 +54,7 @@ MCAL_MODULES = [
     ("Can",  "80",  "08_can.md",  "bxCAN Driver (CAN1 500kbps)"),
 ]
 
-LAYERS = ("IP-MCAL", "IPC_HW", "STM32F407VG_IP", "Config")
+LAYERS = ("MCAL/HLD-MCAL", "MCAL/IPC_MCAL", "MCAL/IP_MCAL", "Config")
 
 # Bang mau Dark IDE (VS Code Dark+)
 C_BG       = "#1e1e1e"
@@ -161,6 +161,9 @@ class McalStudioApp(tk.Tk):
             fg=C_GREEN,
             font=("Segoe UI", 11, "bold"),
         ).pack(side="left", padx=(4, 16))
+
+        self.btn_tree = self._make_btn(top, "📂 TẠO FOLDER", self.action_gen_folders, bg="#6c5ce7")
+        self.btn_tree.pack(side="left", padx=3)
 
         self.btn_gen = self._make_btn(top, "▶ GEN (AI)", self.action_gen_module, bg="#0e639c")
         self.btn_gen.pack(side="left", padx=3)
@@ -324,7 +327,7 @@ class McalStudioApp(tk.Tk):
         self._make_btn(row1, "📚 Index RM0090 PDF", lambda: self.run_cmd(f'"{_python_exe()}" ai_agent\\src\\rm0090_indexer.py', "INDEX RM0090")).pack(side="left", padx=4)
         self._make_btn(row1, "📚 Index AUTOSAR R25-11", lambda: self.run_cmd(f'"{_python_exe()}" ai_agent\\src\\autosar_indexer.py', "INDEX AUTOSAR")).pack(side="left", padx=4)
         self._make_btn(row1, "📋 Git Status", lambda: self.run_cmd("git status", "GIT STATUS")).pack(side="left", padx=4)
-        self._make_btn(row1, "🔍 Kích thước Firmware", lambda: self.run_cmd("arm-none-eabi-size firmware\\build\\stm32f407_firmware.elf", "SIZE")).pack(side="left", padx=4)
+        self._make_btn(row1, "🔍 Kích thước Firmware", lambda: self.run_cmd("arm-none-eabi-size STM32F407VG\\Build\\out\\stm32f407_firmware.elf", "SIZE")).pack(side="left", padx=4)
 
         row2 = tk.Frame(tab_tools, bg=C_BG)
         row2.pack(fill="x", pady=(14, 4))
@@ -459,7 +462,7 @@ class McalStudioApp(tk.Tk):
         for layer in LAYERS:
             files = layer_files[layer]
             node_id = f"layer::{layer}"
-            self.file_tree.insert("", "end", iid=node_id, text=f"📂 firmware/{layer}/{mod} ({len(files)})", open=True)
+            self.file_tree.insert("", "end", iid=node_id, text=f"📂 STM32F407VG/{layer}/{mod} ({len(files)})", open=True)
             for fpath in files:
                 rel = fpath.relative_to(PROJECT_ROOT).as_posix()
                 self.file_tree.insert(node_id, "end", iid=f"file::{rel}", text=f"📄 {fpath.name}")
@@ -587,6 +590,14 @@ class McalStudioApp(tk.Tk):
     # ACTIONS (GEN, BUILD, CLEAN, MARK DONE, GIT, STOP)
     # =====================================================================
 
+    def action_gen_folders(self) -> None:
+        mod = self.selected_module
+        py = _python_exe()
+        self.run_cmd(
+            f'"{py}" ai_agent\\src\\tree_builder.py --module {mod}',
+            label=f"GEN FOLDERS ({mod})",
+        )
+
     def action_gen_module(self) -> None:
         mod = self.selected_module.lower()
         py = _python_exe()
@@ -598,15 +609,15 @@ class McalStudioApp(tk.Tk):
 
     def action_build(self) -> None:
         cmd = (
-            "cmake -S firmware -B firmware/build -G Ninja -DCMAKE_TOOLCHAIN_FILE=firmware/cmake/arm-none-eabi.cmake -DCMAKE_BUILD_TYPE=Debug "
-            "&& cmake --build firmware/build"
+            "cmake -S STM32F407VG/Build -B STM32F407VG/Build/out -G Ninja -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi.cmake -DCMAKE_BUILD_TYPE=Debug "
+            "&& cmake --build STM32F407VG/Build/out"
         )
         self.run_cmd(cmd, label="BUILD")
 
     def action_clean_build(self) -> None:
         if self.is_running:
             return
-        build_dir = FIRMWARE_ROOT / "build"
+        build_dir = FIRMWARE_ROOT / "Build" / "out"
         if build_dir.exists():
             shutil.rmtree(build_dir, ignore_errors=True)
             self.append_log("Da xoa thu muc build/.\n", "warn")

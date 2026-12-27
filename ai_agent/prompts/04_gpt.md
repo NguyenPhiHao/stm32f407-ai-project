@@ -1,28 +1,28 @@
 # MODULE MCAL R25-11: GPT (Module ID 100)
-## Kien truc bat buoc: IP-MCAL / IPC_HW / STM32F407VG_IP / Config
+## Kien truc bat buoc: MCAL/HLD-MCAL | MCAL/IPC_MCAL | MCAL/IP_MCAL | Config
 
 ## Quy tac tiet kiem token
-1. KHONG sua `firmware/Common/`, `firmware/Platform/` va cac module da `DONE`.
+1. KHONG sua `STM32F407VG/Common/`, `STM32F407VG/Platform/` va cac module da `DONE`.
 2. Neu `reference/Refer_STM32F407VG/IP-MCAL/Gpt/` ton tai, co the doc nhanh 1 file `.h` de bam dung style Doxygen + `MemMap.h` (KHONG copy loi cu).
 3. Tra cuu toi da 2-3 thanh ghi (TIM2->CR1, TIM2->PSC, TIM2->ARR, TIM2->DIER, TIM2->SR) va toi da 1-2 lan `tool_search_autosar(..., doc_filter="GPTDriver")`.
 4. Dung `tool_write_files_batch` ghi gop thanh 2 dot de tiet kiem token.
 
 ## Cay file bat buoc
-1. **Lop 3 - Chip IP (`firmware/STM32F407VG_IP/Gpt/` — thuan STM32F407VG, KHONG include `Det.h` hay `IP-MCAL`):**
-   - `firmware/STM32F407VG_IP/Gpt/include/Gpt_Ip_Types.h`
-   - `firmware/STM32F407VG_IP/Gpt/include/Gpt_Ip.h`
-   - `firmware/STM32F407VG_IP/Gpt/src/Gpt_Ip.c`
-2. **Lop 2 - IPC Wrapper (`firmware/IPC_HW/Gpt/` — cau noi giua `IP-MCAL` va `STM32F407VG_IP`):**
-   - `firmware/IPC_HW/Gpt/include/Gpt_Ipc.h`
-   - `firmware/IPC_HW/Gpt/src/Gpt_Ipc.c`
-3. **Lop 1 - AUTOSAR HLD (`firmware/IP-MCAL/Gpt/` — 100% doc lap MCU, dung Doxygen + `MemMap.h`):**
-   - `firmware/IP-MCAL/Gpt/include/Gpt_VersionInfo.h`
-   - `firmware/IP-MCAL/Gpt/include/Gpt_Types.h`
-   - `firmware/IP-MCAL/Gpt/include/Gpt.h`
-   - `firmware/IP-MCAL/Gpt/src/Gpt.c`
-4. **Generated Config (`firmware/Config/Gpt/` — dac thu cho STM32F407VG):**
-   - `firmware/Config/Gpt/include/Gpt_Cfg.h`
-   - `firmware/Config/Gpt/src/Gpt_PBcfg.c`
+1. **Lop 3 - Chip IP (`STM32F407VG/MCAL/IP_MCAL/Gpt/` — thuan STM32F407VG, KHONG include `Det.h` hay `MCAL/HLD-MCAL`):**
+   - `STM32F407VG/MCAL/IP_MCAL/Gpt/include/Gpt_Ip_Types.h`
+   - `STM32F407VG/MCAL/IP_MCAL/Gpt/include/Gpt_Ip.h`
+   - `STM32F407VG/MCAL/IP_MCAL/Gpt/src/Gpt_Ip.c`
+2. **Lop 2 - IPC Wrapper (`STM32F407VG/MCAL/IPC_MCAL/Gpt/` — cau noi giua `MCAL/HLD-MCAL` va `MCAL/IP_MCAL`):**
+   - `STM32F407VG/MCAL/IPC_MCAL/Gpt/include/Gpt_Ipc.h`
+   - `STM32F407VG/MCAL/IPC_MCAL/Gpt/src/Gpt_Ipc.c`
+3. **Lop 1 - AUTOSAR HLD (`STM32F407VG/MCAL/HLD-MCAL/Gpt/` — 100% doc lap MCU, dung Doxygen + `MemMap.h`):**
+   - `STM32F407VG/MCAL/HLD-MCAL/Gpt/include/Gpt_VersionInfo.h`
+   - `STM32F407VG/MCAL/HLD-MCAL/Gpt/include/Gpt_Types.h`
+   - `STM32F407VG/MCAL/HLD-MCAL/Gpt/include/Gpt.h`
+   - `STM32F407VG/MCAL/HLD-MCAL/Gpt/src/Gpt.c`
+4. **Generated Config (`STM32F407VG/Config/Gpt/` — dac thu cho STM32F407VG):**
+   - `STM32F407VG/Config/Gpt/include/Gpt_Cfg.h`
+   - `STM32F407VG/Config/Gpt/src/Gpt_PBcfg.c`
 
 ## Yeu cau ky thuat (AUTOSAR R25-11 `4.11.0`)
 - **Module ID:** `GPT_MODULE_ID = 100U`.
