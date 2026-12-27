@@ -625,16 +625,7 @@ class McalStudioApp(tk.Tk):
         self.refresh_modules()
 
     def action_git_push(self) -> None:
-        msg = simpledialog.askstring(
-            "Git Commit & Push",
-            "Nhập nội dung commit:",
-            initialvalue=f"feat: cap nhat module MCAL {self.selected_module} R25-11",
-            parent=self,
-        )
-        if not msg:
-            return
-        safe_msg = msg.replace('"', "'")
-        self.run_cmd(f'git add -A && git commit -m "{safe_msg}" && git push', label="GIT PUSH")
+        GitPushDialog(self, self.selected_module)
 
     def action_save_prompt(self) -> None:
         if not self.current_prompt_path:
@@ -676,6 +667,168 @@ class McalStudioApp(tk.Tk):
                 self.append_log("\n[STOP] Da dung tien trinh dang chay.\n", "warn")
             except Exception as e:
                 self.append_log(f"\n[STOP] Khong dung duoc tien trinh: {e}\n", "err")
+
+
+
+class GitPushDialog(tk.Toplevel):
+    """Cua so Git Commit & Push giao dien toi: chon/tao branch, xem file thay doi, o commit rong."""
+
+    def __init__(self, parent: McalStudioApp, default_module: str) -> None:
+        super().__init__(parent)
+        self.parent_app = parent
+        self.title("Git Commit & Push — STM32F407VG MCAL Studio")
+        self.geometry("680x500")
+        self.minsize(580, 440)
+        self.configure(bg=C_BG)
+        self.transient(parent)
+        self.grab_set()
+
+        # Lay thong tin branch & git status hien tai
+        cur_branch = self._git_out(["git", "branch", "--show-current"]) or "main"
+        branches_raw = self._git_out(["git", "branch", "--format=%(refname:short)"])
+        branches = [b.strip() for b in branches_raw.splitlines() if b.strip()] or [cur_branch]
+        if cur_branch not in branches:
+            branches.insert(0, cur_branch)
+        status_text = self._git_out(["git", "status", "-s"]) or "(Khong co file thay doi)"
+
+        # 1. CHON / TAO BRANCH
+        frm_br = tk.Frame(self, bg=C_PANEL, padx=12, pady=10)
+        frm_br.pack(fill="x", padx=12, pady=(12, 6))
+
+        tk.Label(frm_br, text="Branch đích:", bg=C_PANEL, fg=C_MUTED, font=("Segoe UI", 9, "bold")).pack(side="left")
+        self.branch_var = tk.StringVar(value=cur_branch)
+        self.branch_cb = ttk.Combobox(frm_br, textvariable=self.branch_var, values=branches, width=28, font=("Consolas", 10))
+        self.branch_cb.pack(side="left", padx=8)
+
+        self.create_new_var = tk.BooleanVar(value=False)
+        tk.Checkbutton(
+            frm_br,
+            text="Tạo branch mới nếu chưa có",
+            variable=self.create_new_var,
+            bg=C_PANEL,
+            fg=C_FG,
+            selectcolor=C_BG,
+            activebackground=C_PANEL,
+            activeforeground="#ffffff",
+        ).pack(side="left", padx=8)
+
+        # 2. DANH SACH FILE THAY DOI (GIT STATUS -S)
+        tk.Label(self, text="Các file thay đổi (git status -s):", bg=C_BG, fg=C_MUTED, anchor="w", font=("Segoe UI", 9, "bold")).pack(fill="x", padx=14, pady=(6, 2))
+        st_box = tk.Frame(self, bg=C_PANEL)
+        st_box.pack(fill="both", expand=True, padx=12, pady=(0, 8))
+
+        st_text = tk.Text(st_box, bg="#141414", fg=C_YELLOW, font=("Consolas", 9), height=7, borderwidth=0, padx=8, pady=6)
+        st_scroll = ttk.Scrollbar(st_box, orient="vertical", command=st_text.yview)
+        st_text.configure(yscrollcommand=st_scroll.set)
+        st_scroll.pack(side="right", fill="y")
+        st_text.pack(fill="both", expand=True)
+        st_text.insert("1.0", status_text)
+        st_text.configure(state="disabled")
+
+        # 3. O NHAP NOI DUNG COMMIT RONG (MULTI-LINE) + GOI Y TIEN TO
+        hdr_msg = tk.Frame(self, bg=C_BG)
+        hdr_msg.pack(fill="x", padx=14, pady=(2, 4))
+        tk.Label(hdr_msg, text="Nội dung Commit (hỗ trợ nhiều dòng):", bg=C_BG, fg=C_MUTED, font=("Segoe UI", 9, "bold")).pack(side="left")
+
+        for prefix in ("feat:", "fix:", "refactor:", "docs:", "chore:"):
+            tk.Button(
+                hdr_msg,
+                text=prefix,
+                command=lambda p=prefix: self._set_prefix(p),
+                bg=C_HEADER,
+                fg=C_GREEN,
+                relief="flat",
+                padx=6,
+                pady=1,
+                cursor="hand2",
+                font=("Consolas", 8, "bold"),
+            ).pack(side="right", padx=2)
+
+        self.msg_text = tk.Text(
+            self,
+            bg="#141414",
+            fg="#ffffff",
+            insertbackground="#ffffff",
+            font=("Consolas", 10),
+            height=5,
+            wrap="word",
+            borderwidth=1,
+            highlightthickness=1,
+            highlightbackground=C_BORDER,
+            padx=8,
+            pady=6,
+        )
+        self.msg_text.pack(fill="x", padx=12, pady=(0, 12))
+        self.msg_text.insert("1.0", f"feat({default_module.lower()}): cap nhat module MCAL {default_module} chuan AUTOSAR R25-11")
+        self.msg_text.focus_set()
+
+        # 4. NUT HANH DONG
+        btn_bar = tk.Frame(self, bg=C_BG, padx=12, pady=8)
+        btn_bar.pack(fill="x", side="bottom")
+
+        tk.Button(
+            btn_bar, text="Hủy", command=self.destroy,
+            bg="#3a3d41", fg="#ffffff", relief="flat", padx=14, pady=6, cursor="hand2"
+        ).pack(side="right", padx=4)
+
+        tk.Button(
+            btn_bar, text="✔ Commit & Push", command=lambda: self._execute(push=True),
+            bg="#2d7d46", fg="#ffffff", relief="flat", padx=16, pady=6, cursor="hand2", font=("Segoe UI", 9, "bold")
+        ).pack(side="right", padx=4)
+
+        tk.Button(
+            btn_bar, text="Chỉ Commit (Local)", command=lambda: self._execute(push=False),
+            bg="#0e639c", fg="#ffffff", relief="flat", padx=14, pady=6, cursor="hand2", font=("Segoe UI", 9, "bold")
+        ).pack(side="right", padx=4)
+
+    def _git_out(self, args: list[str]) -> str:
+        try:
+            r = subprocess.run(args, cwd=str(PROJECT_ROOT), capture_output=True, text=True, timeout=10)
+            return (r.stdout or "").strip()
+        except Exception:
+            return ""
+
+    def _set_prefix(self, prefix: str) -> None:
+        cur = self.msg_text.get("1.0", "end-1c").strip()
+        # Thay tien to cu neu co
+        for p in ("feat:", "fix:", "refactor:", "docs:", "chore:"):
+            if cur.startswith(p):
+                cur = cur[len(p):].lstrip()
+                break
+        self.msg_text.delete("1.0", "end")
+        self.msg_text.insert("1.0", f"{prefix} {cur}")
+
+    def _execute(self, push: bool) -> None:
+        branch = self.branch_var.get().strip()
+        msg = self.msg_text.get("1.0", "end-1c").strip()
+        if not branch:
+            messagebox.showwarning("Thiếu Branch", "Vui lòng nhập hoặc chọn tên branch.", parent=self)
+            return
+        if not msg:
+            messagebox.showwarning("Thiếu nội dung", "Vui lòng nhập nội dung commit.", parent=self)
+            return
+
+        # Luu noi dung commit vao file tam .git/MCAL_COMMIT_MSG de ho tro nhieu dong & ky tu dac biet an toan
+        msg_file = PROJECT_ROOT / ".git" / "MCAL_COMMIT_MSG"
+        msg_file.write_text(msg, encoding="utf-8")
+
+        cur_branch = self._git_out(["git", "branch", "--show-current"])
+        cmds = []
+        if branch != cur_branch:
+            if self.create_new_var.get():
+                cmds.append(f'git checkout -B "{branch}"')
+            else:
+                cmds.append(f'git checkout "{branch}"')
+
+        cmds.append("git add -A")
+        cmds.append('git commit -F ".git/MCAL_COMMIT_MSG"')
+        if push:
+            cmds.append(f'git push -u origin "{branch}"')
+
+        full_cmd = " && ".join(cmds)
+        label = f"GIT PUSH ({branch})" if push else f"GIT COMMIT ({branch})"
+        self.destroy()
+        self.parent_app.run_cmd(full_cmd, label=label)
 
 
 if __name__ == "__main__":

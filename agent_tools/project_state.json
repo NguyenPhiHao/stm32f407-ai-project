@@ -13,6 +13,23 @@
         "Common/src/Det.c"
       ],
       "note": "Da khoi tao san. KHONG viet lai."
+    },
+    "Port": {
+      "status": "DONE",
+      "files": [
+        "IP-MCAL/Port/include/Port.h",
+        "IP-MCAL/Port/include/Port_Types.h",
+        "IP-MCAL/Port/include/Port_VersionInfo.h",
+        "IP-MCAL/Port/src/Port.c",
+        "IPC_HW/Port/include/Port_Ipc.h",
+        "IPC_HW/Port/src/Port_Ipc.c",
+        "STM32F407VG_IP/Port/include/Port_Ip.h",
+        "STM32F407VG_IP/Port/include/Port_Ip_Types.h",
+        "STM32F407VG_IP/Port/src/Port_Ip.c",
+        "Config/Port/include/Port_Cfg.h",
+        "Config/Port/src/Port_PBcfg.c"
+      ],
+      "note": "Da hoan thanh va build xanh. KHONG viet lai."
     }
   }
 }
