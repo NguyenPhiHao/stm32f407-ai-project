@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(stm32f411_firmware C ASM)
+project(stm32f407_firmware C ASM)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
@@ -16,10 +16,11 @@ file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS "Core/Src/*.c")
 
 add_executable(${PROJECT_NAME}.elf
     ${CORE_SOURCES}
-    startup_stm32f411xe.s
+    startup_stm32f407xx.s
 )
 
 target_include_directories(${PROJECT_NAME}.elf PRIVATE Core/Inc)
+target_compile_definitions(${PROJECT_NAME}.elf PRIVATE STM32F407xx)
 
 target_compile_options(${PROJECT_NAME}.elf PRIVATE
     ${MCU_FLAGS}
@@ -31,7 +32,7 @@ target_compile_options(${PROJECT_NAME}.elf PRIVATE
 
 target_link_options(${PROJECT_NAME}.elf PRIVATE
     ${MCU_FLAGS}
-    -T${CMAKE_SOURCE_DIR}/STM32F411CEUx_FLASH.ld
+    -T${CMAKE_SOURCE_DIR}/STM32F407VGTx_FLASH.ld
     -nostartfiles
     -Wl,--gc-sections
     -Wl,-Map=${PROJECT_NAME}.map

@@ -27,6 +27,7 @@ g_pfnVectors:
 
 .section .text.Reset_Handler
 .weak Reset_Handler
+.thumb_func
 .type Reset_Handler, %function
 Reset_Handler:
     /* Bat FPU (CP10, CP11) */
