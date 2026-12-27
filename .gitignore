@@ -1,3 +1,4 @@
+firmware/build/
 build/
 *.o
 *.d
@@ -10,6 +11,7 @@ __pycache__/
 *.pyc
 .chroma/
 .env
-docs/*.pdf
-docs/autosar/
+ai_agent/.env
+ai_agent/docs/*.pdf
+ai_agent/docs/autosar/
 .vscode/

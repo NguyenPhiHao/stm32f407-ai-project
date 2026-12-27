@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
 if exist ".venv\Scripts\python.exe" (
-    ".venv\Scripts\python.exe" agent_tools\mcal_studio_ui.py
+    ".venv\Scripts\python.exe" ai_agent\src\mcal_studio_ui.py
 ) else (
-    python agent_tools\mcal_studio_ui.py
+    python ai_agent\src\mcal_studio_ui.py
 )
