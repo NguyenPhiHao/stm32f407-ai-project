@@ -70,6 +70,8 @@ loop_forever:
 .size Reset_Handler, .-Reset_Handler
 
 .section .text.Default_Handler,"ax",%progbits
+.thumb_func
+.type Default_Handler, %function
 Default_Handler:
     b Default_Handler
 .size Default_Handler, .-Default_Handler
